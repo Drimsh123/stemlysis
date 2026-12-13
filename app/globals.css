@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  /* Stemlysis design tokens — BRD/PRD/TRD v2.0, PRD section 4 */
+  --color-background: #0b0f19;
+  --color-surface: #131a2a;
+  --color-surface-raised: #182134;
+  --color-border: #1e293b;
+  --color-text: #f8fafc;
+  --color-muted: #94a3b8;
+
+  --color-vocals: #06b6d4;
+  --color-drums: #8b5cf6;
+  --color-bass: #10b981;
+  --color-other: #f59e0b;
+  --color-instrumental: #94a3b8;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+
+/* Tabular numerals for time, duration, file size and credits (PRD 4). */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgb(6 182 212 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
