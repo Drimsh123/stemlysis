@@ -78,9 +78,10 @@ export default function Home() {
             </Link>
           </div>
           <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted">
-            Phase 1 prototype: the landing page and workspace shell are here.
-            Sign-in, upload processing, the AI worker and payments are not
-            connected yet, so nothing on this page processes audio.
+            The workspace, sign-in, job flow and payments code are built.
+            They only process audio on a deployment where Supabase, storage,
+            the separation worker and Paystack have been configured — until
+            then the workspace says plainly that it is not connected.
           </p>
         </div>
       </section>

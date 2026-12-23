@@ -7,6 +7,12 @@ Spec: `BRD / PRD / FRD / TRD v2.0` (30 November 2026), working baseline.
 Product name, domain and trademark clearance are separate activities and
 are not established by the specification.
 
+**Status: code-complete locally for Phases 1-7, not live.** No external
+service is connected yet. Where Supabase, storage, the worker queue or
+Paystack are missing, the UI and API say "not configured yet" instead of
+pretending. See [docs/SETUP.md](docs/SETUP.md) for exactly what must be
+provided, in order, to go live.
+
 ## What this is
 
 First release focus: stem separation.
@@ -17,47 +23,44 @@ First release focus: stem separation.
   (vocals / drums / bass / other) separation.
 - Submit a job, see its true state, preview generated stems, download
   individual outputs or a ZIP, and review past jobs.
-- Credits and a verified payment path before public paid launch.
+- Credits are reserved on submit, spent only when real stems exist,
+  and returned on failure. Credits are granted only by a verified
+  Paystack webhook, exactly once. No money price is published until
+  processing costs are measured.
 
 Separation quality varies by source material. Stemlysis does not promise
 perfect isolation, unlimited processing, or unlimited retention.
 
 ## Stack
 
-- Next.js 16 App Router + TypeScript (React 19)
-- Tailwind CSS v4 + Lucide React
-- Frontend hosting: Vercel (planned; not deployed yet)
-- Later phases: Python FastAPI, Supabase PostgreSQL + Auth,
-  Cloudflare R2, Redis + Celery, FFmpeg, Demucs (candidate model),
-  Paystack (planned first payment provider)
+- Frontend: Next.js 16 App Router + TypeScript (React 19),
+  Tailwind CSS v4, Lucide React, Supabase JS auth client
+- API: Python FastAPI (`services/api`)
+- Worker: Celery + Redis, FFmpeg, Demucs candidate model
+  (`services/worker`) — licence review still required before launch
+- Data: Supabase PostgreSQL + Auth, row level security
+  (`supabase/migrations/`)
+- Storage: Cloudflare R2 (private, presigned URLs)
+- Payments: Paystack (config-driven packs, not live by default)
+- Shared pure logic + tests: `services/common`, `services/tests`,
+  `tests/frontend`
 
-## Phase 1 scope — what is built here
+## Phases
 
-- Design tokens from the spec (PRD 4): background `#0B0F19`, elevated
-  surface `#131A2A`, border `#1E293B`, primary text `#F8FAFC`,
-  secondary text `#94A3B8`. Stem accents: vocals `#06B6D4`,
-  drums `#8B5CF6`, bass `#10B981`, other `#F59E0B`.
-- Marketing landing page (`/`): honest outcomes, stem types, supported
-  formats, how it works, limits, and a pricing section that does **not**
-  publish fixed prices. Prices are set only after cost per processed
-  minute is measured.
-- Workspace shell (`/workspace`): drag-and-drop + browse upload,
-  real local file metadata (name, format, size, duration read from the
-  file in the browser), two-stem / four-stem mode selector, and a recent
-  jobs area with a truthful empty state.
-
-## What is NOT built yet — and is not faked
-
-- No sign-in or auth, no Supabase.
-- No API, no upload to storage, no job creation.
-- No AI worker, no Demucs, no stems, no waveforms, no downloads.
-- No credits or payments.
-- The workspace submit button is disabled, with a clear
-  "Prototype — not connected yet" state. No fake job, no fake progress,
-  no fake stems, no fake waveform anywhere in this phase.
-- File size / duration limits, the credit formula and the free allowance
-  are deliberately unset. They are set after model and storage
-  benchmarking, per the spec.
+1. Foundation — landing page, workspace shell, design tokens. Pushed.
+2. Auth and data — Supabase schema/RLS, sign up/in/out, recovery,
+   callback, protected workspace state.
+3. Upload and jobs — presigned R2 upload, completion verification,
+   idempotent jobs, polling, history, cancel.
+4. AI worker — Celery task, FFmpeg probe, Demucs runner, output
+   validation, honest failure with credit release when unconfigured.
+5. Player and downloads — per-stem player (plain seek bar, no fake
+   waveform), signed downloads, ZIP, retained/expired history.
+6. Credits and payments — ledger, reserve/debit/release, Paystack
+   initialize + verified idempotent webhook, billing page.
+7. Hardening — security headers, rate limits, audit hooks, admin
+   page (role-checked by the API), retention cleanup, health/
+   readiness, structured logs, Sentry via env.
 
 ## Run locally
 
@@ -67,18 +70,21 @@ npm run dev
 ```
 
 Open http://localhost:3000. The workspace is at
-http://localhost:3000/workspace.
+http://localhost:3000/workspace. Without env vars it will honestly
+show sign-in/API as not configured. Copy `.env.example` to
+`.env.local` and fill values from docs/SETUP.md to connect services.
 
-## Production build
+## Tests
 
 ```bash
+npm test                 # frontend unit tests (credit cost, modes)
+npx tsc --noEmit
+npm run lint
 npm run build
-npm start
+PYTHONPATH=services/common:services/api:services/worker \
+  python3 -m unittest discover -s services/tests -v
 ```
 
-## Next step — Phase 2
-
-Identity and data: Supabase Auth + PostgreSQL schema for profiles,
-jobs, stems, credit ledger, payments and webhook events, with
-server-side authorisation. Then Phase 3: upload, job orchestration
-and the real AI worker.
+Python pure-logic tests need no external services. API/worker mock
+tests run when FastAPI is installed (see docs/SETUP.md) and use only
+the explicit `STEMLYSIS_DEV_MOCK=1` in-memory mock, labelled as mock.

@@ -101,8 +101,8 @@ export default function UploadZone({
           Drop an audio file here, or browse for one
         </p>
         <p className="mt-1 text-sm text-muted">
-          MP3, WAV, FLAC, M4A/AAC, OGG. The file stays on your device in this
-          prototype — nothing is uploaded yet.
+          MP3, WAV, FLAC, M4A/AAC, OGG. Nothing is uploaded until you
+          submit the job.
         </p>
         <span className="mt-4 rounded-md border border-border bg-surface-raised px-4 py-2 text-sm font-medium">
           Browse files

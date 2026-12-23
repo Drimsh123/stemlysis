@@ -1,0 +1,6 @@
+celery[redis]>=5.4
+boto3>=1.35
+# Demucs pulls in PyTorch and is large; install it on the GPU worker
+# host only, after the licence/commercial-use review (TRD section 10).
+# demucs>=4.0
+sentry-sdk>=2.0
